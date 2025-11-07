@@ -1,0 +1,5 @@
+{
+  "name": "AI Security Maturity Assessment",
+  "description": "A self-assessment application to gauge an organization's AI security maturity based on the NIST Cybersecurity Framework. It visualizes the results in a radar chart, helping organizations understand their strengths and weaknesses in introducing AI securely.",
+  "requestFramePermissions": []
+}
