@@ -45,9 +45,9 @@ const QuestionItem: React.FC<{
         </div>
       </div>
       
-      <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {MATURITY_LEVELS.map((level) => (
-          <label key={level.level} className="flex-1 min-w-[150px] cursor-pointer">
+          <label key={level.level} className="cursor-pointer">
             <input
               type="radio"
               name={question.id}
@@ -57,7 +57,7 @@ const QuestionItem: React.FC<{
               className="sr-only"
             />
             <div
-              className={`p-3 text-center rounded-lg border-2 transition-all duration-200 ${
+              className={`p-3 text-center rounded-lg border-2 transition-all duration-200 h-full flex flex-col justify-center ${
                 answer === level.level
                   ? 'bg-primary border-primary-hover text-white shadow-lg'
                   : 'bg-gray-700/50 border-gray-600 hover:border-gray-500'

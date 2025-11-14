@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import RadarChartComponent from './RadarChartComponent';
 import { AssessmentResult, NISTPillar } from '../types';
 
@@ -43,6 +43,20 @@ const ScoreCard: React.FC<{ result: AssessmentResult }> = ({ result }) => {
 
 
 const Results: React.FC<ResultsProps> = ({ scores, onRetake }) => {
+  const [isExportMenuOpen, setExportMenuOpen] = useState(false);
+  const exportMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (exportMenuRef.current && !exportMenuRef.current.contains(event.target as Node)) {
+        setExportMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   const generateSummary = (overallScore: number): string => {
     if (overallScore < 2) {
@@ -56,7 +70,7 @@ const Results: React.FC<ResultsProps> = ({ scores, onRetake }) => {
     }
   };
   
-  const handleExport = () => {
+  const handleExportCSV = () => {
     const overallScore = scores.reduce((sum, score) => sum + score.score, 0) / scores.length;
     const summary = generateSummary(overallScore);
 
@@ -79,6 +93,33 @@ const Results: React.FC<ResultsProps> = ({ scores, onRetake }) => {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setExportMenuOpen(false);
+  };
+
+  const handleExportJSON = () => {
+    const overallScore = scores.reduce((sum, score) => sum + score.score, 0) / scores.length;
+    const summary = generateSummary(overallScore);
+    const exportData = {
+        summary,
+        results: scores.map(s => ({
+            pillar: s.subject,
+            score: parseFloat(s.score.toFixed(2)),
+            fullMark: s.fullMark,
+        })),
+    };
+    const jsonString = `data:text/json;charset=utf-8,${encodeURIComponent(JSON.stringify(exportData, null, 2))}`;
+    const link = document.createElement("a");
+    link.setAttribute("href", jsonString);
+    link.setAttribute("download", "ai_security_assessment_results.json");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setExportMenuOpen(false);
+  };
+
+  const handleExportPDF = () => {
+    setExportMenuOpen(false);
+    setTimeout(() => window.print(), 100);
   };
 
   return (
@@ -100,19 +141,35 @@ const Results: React.FC<ResultsProps> = ({ scores, onRetake }) => {
         ))}
       </div>
 
-      <div className="text-center flex flex-col sm:flex-row items-center justify-center gap-4">
+      <div className="text-center flex flex-col sm:flex-row items-center justify-center gap-4 no-print">
         <button
           onClick={onRetake}
           className="bg-gray-700 hover:bg-gray-600 text-white font-bold py-3 px-8 rounded-full transition-all duration-300 w-full sm:w-auto"
         >
           Retake Assessment
         </button>
-        <button
-          onClick={handleExport}
-          className="bg-primary text-white font-bold py-3 px-8 rounded-full shadow-lg shadow-indigo-500/50 hover:bg-primary-hover transition-all duration-300 transform hover:scale-105 w-full sm:w-auto"
-        >
-          Export Results
-        </button>
+        <div className="relative" ref={exportMenuRef}>
+            <button
+              onClick={() => setExportMenuOpen(prev => !prev)}
+              className="bg-primary text-white font-bold py-3 px-8 rounded-full shadow-lg shadow-indigo-500/50 hover:bg-primary-hover transition-all duration-300 transform hover:scale-105 w-full sm:w-auto flex items-center justify-center gap-2"
+              aria-haspopup="true"
+              aria-expanded={isExportMenuOpen}
+            >
+              Export Results
+              <svg className={`w-5 h-5 transition-transform duration-200 ${isExportMenuOpen ? 'rotate-180' : ''}`} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+              </svg>
+            </button>
+            {isExportMenuOpen && (
+                <div className="absolute bottom-full mb-2 w-full bg-surface border border-gray-600 rounded-lg shadow-xl z-10">
+                    <ul className="text-left p-1">
+                        <li><button onClick={handleExportCSV} className="block w-full text-left px-4 py-2 text-sm text-text-primary hover:bg-primary/20 rounded-md">Export as CSV</button></li>
+                        <li><button onClick={handleExportJSON} className="block w-full text-left px-4 py-2 text-sm text-text-primary hover:bg-primary/20 rounded-md">Export as JSON</button></li>
+                        <li><button onClick={handleExportPDF} className="block w-full text-left px-4 py-2 text-sm text-text-primary hover:bg-primary/20 rounded-md">Export as PDF</button></li>
+                    </ul>
+                </div>
+            )}
+        </div>
       </div>
     </div>
   );

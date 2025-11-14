@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" class="dark">
   <head>
@@ -23,6 +22,62 @@
         }
       }
     </script>
+    <style>
+      @media print {
+        body {
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+
+        html, body, .dark, .dark body {
+          background-color: #ffffff !important;
+          color: #000000 !important;
+        }
+        
+        .no-print {
+          display: none !important;
+        }
+
+        .bg-surface {
+            background-color: #f9fafb !important;
+            border: 1px solid #e5e7eb !important;
+            box-shadow: none !important;
+        }
+        
+        .text-text-primary {
+            color: #111827 !important;
+        }
+
+        .text-text-secondary {
+            color: #4b5563 !important;
+        }
+
+        h1.text-transparent.bg-clip-text {
+            color: #111827 !important;
+            background-image: none !important;
+        }
+        
+        .recharts-surface {
+            overflow: visible; /* Ensure entire chart prints */
+        }
+
+        .recharts-text, .recharts-polar-angle-axis-tick-value {
+            fill: #111827 !important;
+        }
+
+        .bg-red-500\/20 { background-color: rgba(239, 68, 68, 0.1) !important; }
+        .text-red-400 { color: #b91c1c !important; }
+        .bg-yellow-500\/20 { background-color: rgba(234, 179, 8, 0.1) !important; }
+        .text-yellow-400 { color: #b45309 !important; }
+        .bg-green-500\/20 { background-color: rgba(34, 197, 94, 0.1) !important; }
+        .text-green-400 { color: #15803d !important; }
+        
+        @page {
+            size: A4;
+            margin: 1.5cm;
+        }
+      }
+    </style>
   <script type="importmap">
 {
   "imports": {
